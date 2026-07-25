@@ -4,12 +4,12 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 const MOMENTS = [
-  { title: "Frat Parties", copy: "The drink that starts the chant.", bg: "/strawberry-bg-only.png", accent: "#e7ff4f" },
-  { title: "Pool Parties", copy: "Cold, spiked, and soaking up the sun.", bg: "/tropical-bg-only.png", accent: "#2ed0ff" },
-  { title: "Night Out", copy: "Pregame fuel for the club.", bg: "/strawberry-bg-only.png", accent: "#ff3b6b" },
-  { title: "Day Parties", copy: "Lit before the sun even sets.", bg: "/green-apple-bg-only.png", accent: "#8cff3a" },
-  { title: "Brunch Squad", copy: "Mimosas who?", bg: "/tropical-bg-only.png", accent: "#e7ff4f" },
-  { title: "Dorm Pregames", copy: "The pack that gets everybody right.", bg: "/green-apple-bg-only.png", accent: "#2ed0ff" },
+  { title: "Frat Parties", copy: "The drink that starts the chant.", bg: "/Juice strawberry.png", accent: "#e7ff4f" },
+  { title: "Pool Parties", copy: "Cold, spiked, and soaking up the sun.", bg: "/Juice Tropical.png", accent: "#2ed0ff" },
+  { title: "Night Out", copy: "Pregame fuel for the club.", bg: "/Juice strawberry.png", accent: "#ff3b6b" },
+  { title: "Day Parties", copy: "Lit before the sun even sets.", bg: "/Juice apple.png", accent: "#8cff3a" },
+  { title: "Brunch Squad", copy: "Mimosas who?", bg: "/Juice Tropical.png", accent: "#e7ff4f" },
+  { title: "Dorm Pregames", copy: "The pack that gets everybody right.", bg: "/Juice apple.png", accent: "#2ed0ff" },
 ];
 
 export default function Occasions() {
@@ -23,6 +23,7 @@ export default function Occasions() {
         stagger: 0.08,
         duration: 0.7,
         ease: "power3.out",
+        immediateRender: false,
         scrollTrigger: { trigger: ".moment-rail", start: "top 80%" },
       });
 
@@ -31,6 +32,7 @@ export default function Occasions() {
         autoAlpha: 0,
         stagger: 0.06,
         ease: "back.out(1.7)",
+        immediateRender: false,
         scrollTrigger: { trigger: ".callout", start: "top 75%" },
       });
     },
