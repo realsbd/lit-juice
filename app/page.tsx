@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import LoadScreen from "./components/LoadScreen";
 import AgeGate from "./components/AgeGate";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
@@ -14,6 +15,7 @@ import OrderForm from "./components/OrderForm";
 import Footer from "./components/Footer";
 
 export default function Home() {
+  const [loading, setLoading] = useState(true);
   const [entered, setEntered] = useState(false);
   const siteRef = useRef<HTMLElement>(null);
 
@@ -28,6 +30,7 @@ export default function Home() {
 
   return (
     <main className="overflow-x-hidden w-full max-w-full">
+      {loading && <LoadScreen onDone={() => setLoading(false)} />}
       {!entered && <AgeGate onEnter={() => setEntered(true)} />}
       {entered && (
         <div ref={siteRef as React.RefObject<HTMLDivElement>}>
