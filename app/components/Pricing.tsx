@@ -43,7 +43,7 @@ export default function Pricing() {
                 The Littyyyy Bundle
               </h3>
               <p className="mt-3 text-black/70 font-semibold text-sm max-w-xs">
-                Buy 10, Get 2 FREE. Best value for the squad — 12 bottles, only
+                Buy 10, Get 2 FREE. Best value for the squad 12 bottles, only
                 pay for 10.
               </p>
             </div>

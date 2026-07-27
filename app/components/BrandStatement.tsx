@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 const BODY =
-  "We didn't make a drink — we made an excuse to get lit. THE LIT JUIICE is bold flavor spiked with 12% ABV, made for the day parties, the pregames, the pool decks, and the nights that don't end at midnight. Grab a bottle. Crack the crown. Get littyyy.";
+  "We didn't make a drink, we made an excuse to get lit. THE LIT JUIICE is bold flavor spiked with 12% ABV, made for the day parties, the pregames, the pool decks, and the nights that don't end at midnight. Grab a bottle. Crack the crown. Get littyyy.";
 
 export default function BrandStatement() {
   const root = useRef<HTMLElement>(null);

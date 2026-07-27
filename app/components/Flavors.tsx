@@ -24,7 +24,7 @@ const FLAVORS: Flavor[] = [
   {
     name: "Green Apple",
     tag: "Crisp. Tart. Electric.",
-    copy: "A sharp, tangy bite of green apple with a buzz built in. Cool, crisp, and a little rebellious — for when smooth just isn't enough.",
+    copy: "A sharp, tangy bite of green apple with a buzz built in. Cool, crisp, and a little rebellious, for when smooth just isn't enough.",
     bg: "/green-apple-bg-only.png",
     bottle: "/Juice%20apple.png",
     accent: "#8cff3a",
@@ -32,7 +32,7 @@ const FLAVORS: Flavor[] = [
   {
     name: "Tropical Blue",
     tag: "Island Heat. Spiked Cool.",
-    copy: "Pineapple, coconut, and citrus collide in a wave of tropical blue — spiked and ready for the pool. It's a beach party in a bottle.",
+    copy: "Pineapple, coconut, and citrus collide in a wave of tropical blue, spiked and ready for the pool. It's a beach party in a bottle.",
     bg: "/tropical-bg-only.png",
     bottle: "/Juice%20Tropical.png",
     accent: "#2ed0ff",
