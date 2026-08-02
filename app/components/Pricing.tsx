@@ -43,12 +43,17 @@ export default function Pricing() {
                 The Littyyyy Bundle
               </h3>
               <p className="mt-3 text-black/70 font-semibold text-sm max-w-xs">
-                Buy 10, Get 2 FREE. Best value for the squad 12 bottles, only
+                Buy 10, get 2 FREE. Best value for the squad — 12 bottles, only
                 pay for 10.
               </p>
             </div>
             <div className="relative z-10 flex items-end justify-between">
-              <span className="font-display text-6xl sm:text-7xl">$80</span>
+              <div>
+                <span className="block text-xs font-black uppercase tracking-widest text-black/50 line-through">
+                  $100
+                </span>
+                <span className="font-display text-6xl sm:text-7xl">$80</span>
+              </div>
               <a
                 href="#order"
                 className="px-6 py-3 bg-black text-white font-black text-xs tracking-widest uppercase rounded-full hover:bg-black/80 transition-colors"
@@ -81,6 +86,9 @@ export default function Pricing() {
             <div>
               <span className="block text-[10px] text-white/40 uppercase tracking-widest">3 Bottles</span>
               <span className="font-display text-3xl text-[#e7ff4f]">$24</span>
+              <span className="block text-[10px] text-[#8cff3a] uppercase tracking-widest mt-0.5">
+                Save $6
+              </span>
             </div>
           </div>
 

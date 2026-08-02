@@ -69,12 +69,15 @@ export async function POST(request: NextRequest) {
   const summaryHtml = `
     <table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:15px;color:#111;">
       ${rows}
+      ${summary.free > 0 ? `<tr><td style="padding:6px 0;color:#0a7d33;">Bonus bottles × ${summary.free}</td><td style="padding:6px 0;text-align:right;color:#0a7d33;">FREE</td></tr>` : ""}
       ${summary.savings > 0 ? `<tr><td style="padding:6px 0;color:#0a7d33;">Volume discount</td><td style="padding:6px 0;text-align:right;color:#0a7d33;">−${usd(summary.savings)}</td></tr>` : ""}
-      <tr><td style="padding:10px 0 0;border-top:1px solid #ddd;font-weight:bold;">Total (${summary.totalBottles} bottles)</td>
+      <tr><td style="padding:10px 0 0;border-top:1px solid #ddd;font-weight:bold;">Total (${summary.delivered} bottles${summary.free > 0 ? `, ${summary.totalBottles} paid` : ""})</td>
       <td style="padding:10px 0 0;border-top:1px solid #ddd;text-align:right;font-weight:bold;">${usd(summary.total)}</td></tr>
     </table>`;
 
   const textLines = summary.lines.map((l) => `  ${l.name} x ${l.qty} — ${usd(l.lineTotal)}`).join("\n");
+  const freeLine = summary.free > 0 ? `\n  Bonus bottles x ${summary.free} — FREE` : "";
+  const totalLine = `Total (${summary.delivered} bottles${summary.free > 0 ? `, ${summary.totalBottles} paid` : ""}): ${usd(summary.total)}`;
 
   // --- Send email (Resend). Degrade gracefully if not configured. ---
   const apiKey = process.env.RESEND_API_KEY;
@@ -98,7 +101,7 @@ export async function POST(request: NextRequest) {
       from,
       to: owner,
       replyTo: email,
-      subject: `🍋 New order — ${name} · ${summary.totalBottles} bottles · ${usd(summary.total)}`,
+      subject: `🍋 New order — ${name} · ${summary.delivered} bottles · ${usd(summary.total)}`,
       html: `
         <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;">
           <h2 style="margin:0 0 4px;">New JUIICE order</h2>
@@ -108,7 +111,7 @@ export async function POST(request: NextRequest) {
           </p>
           ${summaryHtml}
         </div>`,
-      text: `New order from ${name}\n${email} · ${phone}\n\n${textLines}\n\nTotal (${summary.totalBottles} bottles): ${usd(summary.total)}`,
+      text: `New order from ${name}\n${email} · ${phone}\n\n${textLines}${freeLine}\n\n${totalLine}`,
     });
 
     // 2) Confirm to the customer
@@ -125,16 +128,27 @@ export async function POST(request: NextRequest) {
           ${summaryHtml}
           <p style="margin:16px 0 0;color:#999;font-size:12px;">THE LIT JUIICE · Please drink responsibly · 21+</p>
         </div>`,
-      text: `You're in, ${name}!\n\nYour order:\n${textLines}\n\nTotal (${summary.totalBottles} bottles): ${usd(summary.total)}\n\nWe'll reach out shortly. — THE LIT JUIICE`,
+      text: `You're in, ${name}!\n\nYour order:\n${textLines}${freeLine}\n\n${totalLine}\n\nWe'll reach out shortly. — THE LIT JUIICE`,
     });
 
-    const [ownerRes, customerRes] = await Promise.all([ownerEmail, customerEmail]);
-    if (ownerRes.error) throw ownerRes.error;
-    if (customerRes.error) throw customerRes.error;
+    const [ownerRes, customerRes] = await Promise.allSettled([ownerEmail, customerEmail]);
 
-    return Response.json({ ok: true, emailed: true });
+    const ownerErr = ownerRes.status === "rejected" ? ownerRes.reason : ownerRes.value.error;
+    const customerErr =
+      customerRes.status === "rejected" ? customerRes.reason : customerRes.value.error;
+
+    // The customer confirmation is a nice-to-have — never fail the order over it.
+    // (Notably, the onboarding@resend.dev test sender only delivers to your own
+    // Resend account email, so this leg 403s until you verify a real domain.)
+    if (customerErr) console.warn("[order] customer confirmation failed:", customerErr);
+
+    // The owner notification is the order record — if it didn't land, the order is lost.
+    if (ownerErr) throw ownerErr;
+
+    return Response.json({ ok: true, emailed: true, confirmationSent: !customerErr });
   } catch (err) {
-    console.error("[order] email send failed:", err);
+    console.error("[order] owner notification failed:", err);
+    console.error("[order] unsent order:", { name, email, phone, cart, total: summary.total });
     return Response.json(
       { ok: false, error: "We couldn't place your order right now. Please try again." },
       { status: 502 }

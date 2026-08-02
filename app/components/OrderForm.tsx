@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { FLAVORS, summarize, unitPrice, usd, type Cart, type FlavorId } from "@/lib/pricing";
+import { FLAVORS, nextTier, summarize, usd, type Cart, type FlavorId } from "@/lib/pricing";
 
 type Status = "idle" | "submitting" | "success" | "error";
 type FieldErrors = Partial<Record<"name" | "email" | "phone" | "cart", string>>;
@@ -22,7 +22,7 @@ export default function OrderForm() {
   const [formError, setFormError] = useState("");
 
   const summary = useMemo(() => summarize(cart), [cart]);
-  const nextTierAt = summary.totalBottles < 6 ? 6 : summary.totalBottles < 12 ? 12 : null;
+  const tier = useMemo(() => nextTier(summary.totalBottles), [summary.totalBottles]);
 
   useGSAP(
     () => {
@@ -114,9 +114,9 @@ export default function OrderForm() {
               You&apos;re In.
             </p>
             <p className="mt-4 text-white/70 max-w-sm mx-auto">
-              Order locked — {summary.totalBottles} bottles for {usd(summary.total)}. Check your
-              inbox for a confirmation; we&apos;ll reach out shortly to finish up. Get ready to get
-              lit.
+              Order locked — {summary.delivered} bottles for {usd(summary.total)}
+              {summary.free > 0 && `, ${summary.free} of them free`}. Check your inbox for a
+              confirmation; we&apos;ll reach out shortly to finish up. Get ready to get lit.
             </p>
           </div>
         ) : (
@@ -128,7 +128,9 @@ export default function OrderForm() {
                 <legend className="font-display uppercase text-xl text-white mb-1">
                   1 · Pick Your Flavors
                 </legend>
-                <p className="text-sm text-white/45 mb-5">$10 a bottle — cheaper the more you stack.</p>
+                <p className="text-sm text-white/45 mb-5">
+                  $10 a bottle — 3 or more drops it to $8. Hit 10 and 2 more ride free.
+                </p>
                 {errors.cart && (
                   <p role="alert" className="mb-4 text-sm text-[#ff3b6b]">
                     {errors.cart}
@@ -285,6 +287,14 @@ export default function OrderForm() {
                       <span className="tabular-nums">{usd(l.lineTotal)}</span>
                     </li>
                   ))}
+                  {summary.free > 0 && (
+                    <li className="flex justify-between text-[#e7ff4f] text-sm font-semibold">
+                      <span>
+                        Bonus bottles <span className="text-[#e7ff4f]/60">× {summary.free}</span>
+                      </span>
+                      <span className="tabular-nums">FREE</span>
+                    </li>
+                  )}
                 </ul>
               )}
 
@@ -293,7 +303,9 @@ export default function OrderForm() {
               <div className="flex flex-col gap-2 text-sm">
                 <div className="flex justify-between text-white/50">
                   <span>Bottles</span>
-                  <span className="tabular-nums">{summary.totalBottles}</span>
+                  <span className="tabular-nums">
+                    {summary.free > 0 ? `${summary.delivered} (${summary.totalBottles} paid)` : summary.totalBottles}
+                  </span>
                 </div>
                 <div className="flex justify-between text-white/50">
                   <span>Price / bottle</span>
@@ -307,10 +319,9 @@ export default function OrderForm() {
                 )}
               </div>
 
-              {nextTierAt && summary.totalBottles > 0 && (
+              {tier && (
                 <p className="mt-3 text-xs text-[#e7ff4f]/80">
-                  Add {nextTierAt - summary.totalBottles} more to drop to{" "}
-                  {usd(unitPrice(nextTierAt))}/bottle.
+                  Add {tier.need} more to unlock {tier.reward}.
                 </p>
               )}
 
