@@ -22,7 +22,7 @@ export default function LoadScreen({ onDone }: { onDone: () => void }) {
       className="fixed inset-0 z-[100] bg-[#0a0a0a] flex items-center justify-center"
     >
       <Image
-        src="/logo-big.jpeg"
+        src="/logo-big.png"
         alt="THE LIT JUIICE"
         width={260}
         height={260}
